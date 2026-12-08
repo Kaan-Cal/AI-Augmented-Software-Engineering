@@ -26,7 +26,12 @@ export default function RsvpForm({ eventId, existingRsvps, isFull, onDone }: Pro
     return existingRsvps.find((r) => r.attendee_email.toLowerCase() === normalized) ?? null;
   }, [email, existingRsvps]);
 
-  const yesBlocked = isFull && status === 'yes' && !existing;
+  const yesBlocked = isFull && status === 'yes' && existing?.status !== 'yes';
+
+  function clearFeedback() {
+    setSuccess('');
+    setServerError('');
+  }
 
   function validate(): boolean {
     const next: { name?: string; email?: string } = {};
@@ -41,6 +46,10 @@ export default function RsvpForm({ eventId, existingRsvps, isFull, onDone }: Pro
     e.preventDefault();
     setServerError('');
     setSuccess('');
+    if (yesBlocked) {
+      setServerError('Event full - capacity has been reached.');
+      return;
+    }
     if (!validate()) return;
     setSaving(true);
     try {
@@ -75,7 +84,7 @@ export default function RsvpForm({ eventId, existingRsvps, isFull, onDone }: Pro
         <label htmlFor="rsvp-name" className="mb-1.5 block text-sm font-medium text-slate-700">Your name</label>
         <div className="relative">
           <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input id="rsvp-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Jane Doe" className={inputCls(!!errors.name)} />
+          <input id="rsvp-name" value={name} disabled={saving} onChange={(e) => { setName(e.target.value); clearFeedback(); }} placeholder="Jane Doe" className={inputCls(!!errors.name)} />
         </div>
         {errors.name && <p className="mt-1.5 text-xs text-rose-600">{errors.name}</p>}
       </div>
@@ -84,7 +93,7 @@ export default function RsvpForm({ eventId, existingRsvps, isFull, onDone }: Pro
         <label htmlFor="rsvp-email" className="mb-1.5 block text-sm font-medium text-slate-700">Email</label>
         <div className="relative">
           <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input id="rsvp-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="jane@example.com" className={inputCls(!!errors.email)} />
+          <input id="rsvp-email" type="email" value={email} disabled={saving} onChange={(e) => { setEmail(e.target.value); clearFeedback(); }} placeholder="jane@example.com" className={inputCls(!!errors.email)} />
         </div>
         {errors.email && <p className="mt-1.5 text-xs text-rose-600">{errors.email}</p>}
         {existing && (
@@ -97,7 +106,7 @@ export default function RsvpForm({ eventId, existingRsvps, isFull, onDone }: Pro
         <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
-            onClick={() => setStatus('yes')}
+            disabled={saving} onClick={() => { setStatus('yes'); clearFeedback(); }}
             aria-pressed={status === 'yes'}
             className={`rounded-lg border px-4 py-2.5 text-sm font-semibold transition ${
               status === 'yes'
@@ -109,7 +118,7 @@ export default function RsvpForm({ eventId, existingRsvps, isFull, onDone }: Pro
           </button>
           <button
             type="button"
-            onClick={() => setStatus('no')}
+            disabled={saving} onClick={() => { setStatus('no'); clearFeedback(); }}
             aria-pressed={status === 'no'}
             className={`rounded-lg border px-4 py-2.5 text-sm font-semibold transition ${
               status === 'no'
@@ -137,7 +146,7 @@ export default function RsvpForm({ eventId, existingRsvps, isFull, onDone }: Pro
 
       <button
         type="submit"
-        disabled={saving || (yesBlocked && !existing)}
+        disabled={saving || yesBlocked}
         className="w-full rounded-lg bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {saving ? 'Saving...' : existing ? 'Update my RSVP' : 'Send RSVP'}

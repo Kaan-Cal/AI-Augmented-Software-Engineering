@@ -11,6 +11,9 @@ export class AppError extends Error {
 
 function friendlyError(error: { message: string }): never {
   const msg = error.message || '';
+  if (msg.includes('Capacity cannot be lower than confirmed attendance')) {
+    throw new AppError('Capacity cannot be lower than confirmed attendance.');
+  }
   if (msg.includes('Event full')) {
     throw new AppError('Event full — this event has reached its capacity.');
   }
@@ -30,7 +33,7 @@ export async function fetchEvents(): Promise<EventWithCounts[]> {
     .order('starts_at', { ascending: true });
   if (error) friendlyError(error);
 
-  return (data ?? []).map((row: any) => {
+  return (data ?? []).map((row: Event & { rsvps: Array<{ status: string }> }) => {
     const { rsvps, ...event } = row;
     const list: Array<{ status: string }> = rsvps ?? [];
     return {
@@ -50,7 +53,7 @@ export async function fetchEvent(id: string): Promise<{ event: EventWithCounts; 
   if (error) friendlyError(error);
   if (!data) return null;
 
-  const { rsvps, ...event } = data as any;
+  const { rsvps, ...event } = data as Event & { rsvps: Rsvp[] };
   const list: Rsvp[] = rsvps ?? [];
   return {
     event: {
