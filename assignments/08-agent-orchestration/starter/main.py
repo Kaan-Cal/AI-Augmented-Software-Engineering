@@ -1,4 +1,4 @@
-"""Recipe Box — starter app for Week 7.
+"""Recipe Box — starter app for Week 8.
 
 A tiny FastAPI service for recipes and tags, with a static frontend. Use it as the
 playground for concurrent multi-agent work and a generator-critic loop.
@@ -167,4 +167,3 @@ def get_shopping_list(ids: str | None = None):
                 shopping_list.append(cleaned)
 
     return shopping_list
-

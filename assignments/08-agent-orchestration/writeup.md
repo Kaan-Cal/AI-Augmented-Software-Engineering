@@ -1,4 +1,4 @@
-# Week 7 — Agent Orchestration: The Recipe Box Sprint
+# Week 8 — Agent Orchestration: The Recipe Box Sprint
 
 ## Part I — Concurrent Agents
 
@@ -209,3 +209,7 @@ I learned that running multiple coding agents concurrently can speed up developm
 - Final test suite: **23 passed, 1 warning**.
 - Integration branch: `week7-agent-orchestration`.
 
+
+## Course Schedule Update
+
+This assignment was originally completed as Week 7 before the course schedule changed. It is now Week 8. Original branch names, commit references, and evidence screenshots are preserved for traceability.
